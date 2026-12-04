@@ -8,7 +8,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Unit tests (PHP 7.4 and 8.4)
         run: bin/test
       - name: WordPress and WooCommerce smoke test
