@@ -40,10 +40,11 @@ docker run -d --name "$NAME-wp" --network "$NAME" -p "$PORT:80" "${MOUNTS[@]}" \
 
 # --context=cli: WP-CLI 3 loads wp-admin for plugin commands, where WooCommerce's setup
 # wizard redirects once after activation and WP-CLI exits 0 without running the command.
+# 512M: with WooCommerce active, installing or running Plugin Check needs more than PHP's 128M.
 wp() {
 	docker run --rm --network "$NAME" --user 33:33 "${MOUNTS[@]}" \
 		-e WORDPRESS_DB_HOST="$NAME-db" -e WORDPRESS_DB_USER=wp -e WORDPRESS_DB_PASSWORD=wp -e WORDPRESS_DB_NAME=wp \
-		-e HOME=/tmp -e ISBNLAB_API_TOKEN wordpress:cli-php8.3 wp --context=cli "$@"
+		-e HOME=/tmp -e ISBNLAB_API_TOKEN wordpress:cli-php8.3 wp --context=cli --exec="ini_set('memory_limit', '512M');" "$@"
 }
 
 echo "== waiting for WordPress"
@@ -75,7 +76,7 @@ if grep -qiE 'fatal error|warning:|notice:|deprecated:' <<< "$page"; then echo "
 
 echo "== Plugin Check"
 wp plugin install plugin-check --activate > /dev/null
-wp plugin check isbnlab --exec="ini_set('memory_limit', '512M');" --exclude-directories=tests,bin,dist,playground,.git,.github --exclude-files=README.md,.gitignore,.gitattributes --format=table || true
+wp plugin check isbnlab --exclude-directories=tests,bin,dist,playground,.git,.github --exclude-files=README.md,.gitignore,.gitattributes --format=table || true
 
 if [ -n "${KEEP:-}" ]; then
 	echo "Site left running at http://localhost:$PORT/wp-admin (admin / admin). Remove with: docker rm -f $NAME-wp $NAME-db; docker network rm $NAME; docker volume rm $NAME-html"
