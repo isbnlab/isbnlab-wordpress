@@ -60,7 +60,7 @@ foreach ( array( '9780439708180', '9780143127741', '9781250301697' ) as $isbn ) 
 	$check( "lookup {$isbn}", $other instanceof ISBNLab_Book && '' !== $other->title(), $other instanceof ISBNLab_Book ? $other->full_title() . ' / ' . implode( ', ', $other->authors() ) : $err( $other ) );
 }
 
-$missing = $client->get_book( '9790000000001' );
+$missing = $client->get_book( '9799999999990' );
 $check( 'unknown ISBN is not found', is_wp_error( $missing ) && 'isbnlab_not_found' === $missing->get_error_code(), $err( $missing ) );
 
 // A real product, with the real cover download.
